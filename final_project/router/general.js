@@ -102,4 +102,21 @@ public_users.get('/async/books', async function (req, res) {
   }
 });
 
+// Task 11: Get a book by ISBN using Promise callbacks with Axios
+public_users.get('/async/isbn/:isbn', function (req, res) {
+  const isbn = encodeURIComponent(req.params.isbn);
+
+  axios.get(`${BASE_URL}/isbn/${isbn}`)
+    .then((response) => {
+      return res.status(200).json(response.data);
+    })
+    .catch((error) => {
+      // Axios treats a 404 reply as an error, so check for it here
+      if (error.response && error.response.status === 404) {
+        return res.status(404).json({message: "Book not found"});
+      }
+      return res.status(500).json({message: "Error fetching book"});
+    });
+});
+
 module.exports.general = public_users;
