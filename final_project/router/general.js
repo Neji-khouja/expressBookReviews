@@ -1,8 +1,12 @@
 const express = require('express');
+const axios = require('axios');
 let books = require("./booksdb.js");
 let isValid = require("./auth_users.js").isValid;
 let users = require("./auth_users.js").users;
 const public_users = express.Router();
+
+// Address of this server, used by the Axios routes (Tasks 10-13)
+const BASE_URL = "http://localhost:5000";
 
 
 public_users.post("/register", (req,res) => {
@@ -86,6 +90,16 @@ public_users.get('/review/:isbn',function (req, res) {
     return res.status(200).json({message: "No reviews found for this book."});
   }
   return res.status(200).json(book.reviews);
+});
+
+// Task 10: Get all books using async-await with Axios
+public_users.get('/async/books', async function (req, res) {
+  try {
+    const response = await axios.get(`${BASE_URL}/`);
+    return res.status(200).json(response.data);
+  } catch (error) {
+    return res.status(500).json({message: "Error fetching books"});
+  }
 });
 
 module.exports.general = public_users;
