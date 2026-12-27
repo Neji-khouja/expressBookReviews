@@ -119,4 +119,18 @@ public_users.get('/async/isbn/:isbn', function (req, res) {
     });
 });
 
+// Task 12: Get books by author using async-await with Axios
+public_users.get('/async/author/:author', async function (req, res) {
+  try {
+    const author = encodeURIComponent(req.params.author);
+    const response = await axios.get(`${BASE_URL}/author/${author}`);
+    return res.status(200).json(response.data);
+  } catch (error) {
+    if (error.response && error.response.status === 404) {
+      return res.status(404).json({message: "No books found for this author"});
+    }
+    return res.status(500).json({message: "Error fetching books by author"});
+  }
+});
+
 module.exports.general = public_users;
