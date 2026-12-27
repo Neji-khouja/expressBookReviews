@@ -11,7 +11,21 @@ app.use(express.json());
 app.use("/customer",session({secret:"fingerprint_customer",resave: true, saveUninitialized: true}))
 
 app.use("/customer/auth/*", function auth(req,res,next){
-//Write the authenication mechanism here
+  // 1. Did this visitor log in? Login saves a token in the session.
+  if (!req.session.authorization) {
+    return res.status(403).json({message: "User not logged in"});
+  }
+
+  // 2. Is the token genuine and not expired?
+  const token = req.session.authorization.accessToken;
+  jwt.verify(token, "access", (err, user) => {
+    if (err) {
+      return res.status(403).json({message: "User not authenticated"});
+    }
+    // 3. All good: remember who it is and continue to the route.
+    req.user = user;
+    next();
+  });
 });
  
 const PORT =5000;
